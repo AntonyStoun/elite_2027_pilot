@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050608">
+<!-- ТЕКСТЫ. По решению заказчика (ЖУРНАЛ, Р-019) надписей от исполнителя на
+     странице нет, кроме тех, что делегированы отдельно (Р-024): каталог
+     магазина и приборные реплики Шлюза. Их источник — docs/КОПИЯ_БУТИКА.md и
+     формулировки самого ТЗ. Заголовок Сцены 3 и подпись бренда остаются пустыми
+     до отдельного слова заказчика. -->
+<title>2027</title>
+<meta name="description" content="2027">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050608'/%3E%3Cpath d='M16 4 L28 16 L16 28 L4 16 Z' fill='none' stroke='%2338BDF8' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23E2E8F0'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="./css/reset.css">
+<link rel="stylesheet" href="./css/variables.css">
+<link rel="stylesheet" href="./css/scenes.css">
+<link rel="stylesheet" href="./css/gateway.css">
+<link rel="stylesheet" href="./css/cabinet.css">
+</head>
+
+<body class="u-no-select">
+
+<!-- Живой край сферы-проявителя (ТЗ: шум/feTurbulence + feDisplacementMap).
+     feOffset сдвигает поле шума так, чтобы срез проходил по экватору края;
+     seed/band сменяются из js/revealSphere.js (внешних библиотек нет, Р-009). -->
+<svg class="u-sr" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lens-turb" x="-14%" y="-14%" width="128%" height="128%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.016 0.024" numOctaves="3" seed="7" result="n"/>
+      <feOffset in="n" dx="0" dy="0" result="no"/>
+      <feDisplacementMap in="SourceGraphic" in2="no" scale="78" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Приборный слой: индекс и счётчик. Подписи ждут текст заказчика (Р-019). -->
+<header class="hud">
+  <div class="hud__mark"><i>2027</i></div>
+  <div class="hud__right">
+    <!-- Счётчик манифеста: формулировка ТЗ «МАНИФЕСТ: [N] ЕД.». Скрыт до сборки
+         Шлюза (модуль Б снимает hidden), обновляется js/app.js -> paintHud(). -->
+    <span class="hud__count u-label" hidden>Манифест: <b data-manifest-count>0</b> ед.</span>
+    <!-- Кнопка «ТЕРМИНАЛ КОМПЛЕКТАЦИИ [N]» — Этап 5 (cabinetTerminal.js). -->
+    <button class="hud__cta u-corner" type="button" data-cabinet-open hidden>2027</button>
+  </div>
+</header>
+
+<main class="stage" data-stage>
+
+  <!-- ====== Сцена 1: вход + двухслойная сфера-проявитель (Этап 2) ======== -->
+  <section class="scene" data-scene="1" aria-label="scene 1">
+    <picture>
+      <source type="image/webp" srcset="./assets/scenes/scene_01.webp">
+      <img class="scene__photo" data-photo-layer src="./assets/scenes/scene_01.jpg" alt="scene 1">
+    </picture>
+    <!-- Арт-слой служит источником пикселей чертежа: в макете он скрыт, его
+         пиксели дорисовываются внутрь линзы (js/revealSphere.js), поэтому
+         совмещение с кадром пиксель-в-пиксель даёт математика, а не два слоя. -->
+    <picture>
+      <source type="image/webp" srcset="./assets/scenes/scene_01_art.webp">
+      <img class="scene__art" data-art-layer src="./assets/scenes/scene_01_art.jpg" alt="" aria-hidden="true">
+    </picture>
+
+    <!-- Линза: холст чертежа + холст стекла с турбулентным краем (фильтр выше) +
+         чёткий прицел отдельным слоем. -->
+    <div class="lens" data-lens>
+      <canvas class="lens__art" data-sphere></canvas>
+      <canvas class="lens__glass" data-glass></canvas>
+      <span class="lens__reticle" aria-hidden="true"></span>
+    </div>
+
+    <div class="scene__vignette" data-vignette></div>
+    <div class="scene__floor"></div>
+  </section>
+
+  <!-- ====== Сцена 2: смена ракурса, зум 1.0 -> 1.08 (Этап 2) ============= -->
+  <section class="scene" data-scene="2" aria-label="scene 2">
+    <picture>
+      <source type="image/webp" srcset="./assets/scenes/scene_02.webp">
+      <img class="scene__photo" data-photo-layer src="./assets/scenes/scene_02.jpg" alt="scene 2">
+    </picture>
+    <div class="scene__vignette" data-vignette></div>
+    <div class="scene__floor"></div>
+
+    <!-- Призыв Сцены 2 (Р-031): строки дословно заданы заказчиком, своих слов
+         здесь нет. Размещение не случайное: строки стоят в измеренных тёмных
+         зонах кадра (tools/plan_text_zone.py) — верхняя чёрная полоса кадра,
+         левая и правая колонки по бокам корабля, левый нижний угол. Так буквы
+         не ложатся ни на корабль, ни на пилота.
+         role="img" + aria-label — чтобы диктор читал фразу целиком, а не по
+         буквам: большие слова разложены на буквы (js/summonCall.js). -->
+    <div class="summon" data-summon role="img" aria-label="ТЕБЯ ПРИЗВАЛИ ПИЛОТОМ В КОСМИЧЕСКИЕ ВОЙСКА? Элитный магазин ORION ждёт тебя…">
+      <p class="summon__kicker" data-summon-kicker>ТЕБЯ ПРИЗВАЛИ ПИЛОТОМ</p>
+      <p class="summon__big summon__big--l u-chrome" data-summon-big="0">В КОСМИЧЕСКИЕ</p>
+      <p class="summon__big summon__big--r u-chrome" data-summon-big="1">ВОЙСКА?</p>
+      <p class="summon__mark" data-summon-mark>Элитный магазин <b class="summon__orion" data-summon-orion>ORION</b> ждёт тебя&#8230;</p>
+    </div>
+  </section>
+
+  <!-- ====== Сцена 3: кульминация (Этап 2) ================================ -->
+  <section class="scene" data-scene="3" aria-label="2027">
+    <picture>
+      <source type="image/webp" srcset="./assets/scenes/scene_03.webp">
+      <img class="scene__photo" data-photo-layer src="./assets/scenes/scene_03.jpg" alt="scene 3">
+    </picture>
+    <!-- Типографический блок появится только по тексту заказчика (Р-019). -->
+    <div class="act3" data-act3></div>
+    <div class="scene__vignette" data-vignette></div>
+    <div class="scene__floor"></div>
+  </section>
+
+  <!-- ====== Шлюз: Схема-локатор + Орбитальный барабан (Этап 3–4) ========= -->
+  <section class="gateway" data-gateway aria-label="gateway">
+    <div class="gateway__view" data-gateway-view>
+
+      <!-- Модуль А — js/schematicLocator.js. Полупрозрачный стеклянный модуль
+           с векторным чертежом: два контура (силуэт пилота / корпус
+           звездолета). 14 точек-гнёзд сюда не размечены: их координаты живут в
+           data/catalog.json (поле socket), гнезда строит модуль А — иначе
+           координаты пришлось бы поддерживать в двух местах. -->
+      <aside class="locator u-corner" data-locator>
+        <div class="locator__head">
+          <span class="u-label">Схема-локатор</span>
+          <span class="locator__idx u-mono" data-locator-idx>--</span>
+        </div>
+
+        <svg class="locator__schema" viewBox="0 0 420 620" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-label="locator schema" focusable="false">
+          <g class="sch-guide" aria-hidden="true">
+            <path d="M18 40 V580 M14 40 h8 M14 140 h8 M14 240 h8 M14 340 h8 M14 440 h8 M14 540 h8"/>
+            <path d="M30 24 h12 M36 18 v12 M378 24 h12 M384 18 v12 M30 584 h12 M36 578 v12 M378 584 h12 M384 578 v12"/>
+            <path d="M60 594 H180 M60 588 v12 M180 588 v12"/>
+          </g>
+
+          <!-- Контур 1: силуэт пилота (7 гнёзд: 06 07 08 09 10 11 12) -->
+          <g class="sch-line" aria-hidden="true">
+            <circle cx="210" cy="80" r="30"/>
+            <path d="M184 82 C192 60 228 60 236 82 C226 97 194 97 184 82 Z"/>
+            <path class="sch-thin" d="M196 61 C206 55 218 57 226 63"/>
+            <path d="M200 110 v10 M220 110 v10"/>
+            <path d="M170 124 C156 142 158 176 168 198 L242 198 C252 176 254 142 240 124 Z"/>
+            <path class="sch-thin" d="M192 124 C198 134 222 134 228 124 M176 146 H244 M176 168 H244"/>
+            <path d="M166 130 L150 141 L152 186 L166 192"/>
+            <path d="M168 132 L152 170 L158 204 M252 132 L268 168 L262 200"/>
+            <path d="M254 168 h20 v18 h-20 z"/>
+            <circle cx="157" cy="211" r="7"/><circle cx="265" cy="207" r="7"/>
+            <path d="M172 200 H248 M176 210 H244"/>
+            <path d="M180 212 L240 212 L236 230 L184 230 Z"/>
+            <path d="M192 230 L188 268 L192 296 M228 230 L232 268 L228 296"/>
+            <path class="sch-thin" d="M210 232 V266 M182 266 h14 M224 266 h14"/>
+            <path d="M186 296 h14 v10 h-24 v-4 z M224 296 h14 v10 h-14 z"/>
+          </g>
+
+          <!-- Уточнение чертежа (Р-030): оси, лонжероны бортов, шпангоуты торса,
+               визор и ушки шлема, шпангоуты рук и колен, пряжка пояса. -->
+          <g class="sch-detail" aria-hidden="true">
+            <path class="sch-axis" d="M210 112 V228 M190 232 V300 M230 232 V300"/>
+            <path class="sch-rib" d="M178 128 V196 M242 128 V196"/>
+            <path class="sch-rib" d="M178 140 h4 M178 156 h4 M178 172 h4 M178 188 h4 M242 140 h-4 M242 156 h-4 M242 172 h-4 M242 188 h-4"/>
+            <path class="sch-rib" d="M172 136 C186 142 200 143 206 143 M214 143 C222 143 236 142 248 136"/>
+            <path class="sch-rib" d="M170 168 C184 174 200 175 206 175 M214 175 C222 175 238 174 250 168"/>
+            <path class="sch-rib" d="M172 184 C186 189 200 190 206 190 M214 190 C222 190 236 189 248 184"/>
+            <path class="sch-rib" d="M184 128 L196 150 M236 128 L224 150"/>
+            <path class="sch-rib" d="M188 74 C196 66 224 66 232 74 M192 92 C200 98 220 98 228 92"/>
+            <path class="sch-rib" d="M172 76 h8 v10 h-8 z M240 76 h8 v10 h-8 z"/>
+            <path class="sch-rib" d="M210 44 v8 M174 80 h8 M246 80 h-8"/>
+            <path class="sch-rib" d="M153 156 h10 M152 172 h10 M268 152 h-10 M268 190 h-10"/>
+            <path class="sch-rib" d="M184 262 h14 M222 262 h14 M182 286 h18 M220 286 h18"/>
+            <path class="sch-rib" d="M202 214 h16 v12 h-16 z M202 218 h16 M202 222 h16"/>
+          </g>
+
+          <!-- Размерная цепь слева (мм): 540 / 770 / 550 и габарит 1860; радиус шлема. -->
+          <g class="sch-dimgrp" aria-hidden="true">
+            <path class="sch-wit" d="M142 50 H106 M152 124 H106 M168 230 H106 M176 306 H106"/>
+            <path class="sch-dim" d="M110 50 V306 M106 50 h8 M106 124 h8 M106 230 h8 M106 306 h8"/>
+            <text class="sch-num" x="102" y="90" text-anchor="end">540</text>
+            <text class="sch-num" x="102" y="180" text-anchor="end">770</text>
+            <text class="sch-num" x="102" y="272" text-anchor="end">550</text>
+            <path class="sch-dim" d="M70 50 V306 M66 50 h8 M66 306 h8"/>
+            <text class="sch-num" x="58" y="178" text-anchor="middle" transform="rotate(-90 58 178)">1860</text>
+            <path class="sch-dim" d="M233 57 L266 42 H288"/>
+            <text class="sch-mini" x="292" y="45">R 218</text>
+          </g>
+
+          <!-- Узлы-выноски: номер позиции в кружке, линия к гнезду. -->
+          <g class="sch-note" aria-hidden="true">
+            <path class="sch-tag" d="M272 172 L316 152 M219 244 L300 286"/>
+            <circle class="sch-tag" cx="324" cy="148" r="8"/>
+            <text class="sch-num sch-num--b" x="324" y="151" text-anchor="middle">11</text>
+            <circle class="sch-tag" cx="308" cy="290" r="8"/>
+            <text class="sch-num sch-num--b" x="308" y="293" text-anchor="middle">09</text>
+          </g>
+          <g class="sch-note" aria-hidden="true">
+            <path class="sch-guide" d="M118 322 H302"/>
+            <text class="sch-caption" x="210" y="338">СИЛУЭТ ПИЛОТА</text>
+          </g>
+
+          <!-- Контур 2: схема корпуса звездолета (7 гнёзд: 01 02 03 04 05 13 14) -->
+          <g class="sch-line" aria-hidden="true">
+            <path d="M78 428 C78 392 118 364 196 358 L322 358 C368 360 392 382 392 412 C392 442 364 464 302 470 L150 476 C100 476 78 460 78 428 Z"/>
+            <path class="sch-thin" d="M96 396 H368"/>
+            <path d="M78 400 H112 V452 H78"/>
+            <path class="sch-thin" d="M84 408 h22 M84 418 h22 M84 428 h22 M84 438 h22"/>
+            <circle class="sch-dash" cx="132" cy="428" r="24"/>
+            <path d="M180 440 h74 v28 h-74 z"/>
+            <path class="sch-thin" d="M217 440 V468"/>
+            <path d="M306 358 h24 v22 h-24 z"/>
+            <circle class="sch-thin" cx="318" cy="369" r="7"/>
+            <path d="M244 384 h16 v16 h-16 z M280 384 h16 v16 h-16 z"/>
+            <path d="M300 358 L288 332 L326 352"/>
+            <path d="M140 476 L146 500 M158 476 L152 500 M128 506 h44"/>
+          </g>
+
+          <!-- Уточнение чертежа (Р-030): ось корпуса, ось симметрии, шпангоуты
+               фюзеляжа, лонжероны, лопатки агрегата, сетка люка, опора и почва. -->
+          <g class="sch-detail" aria-hidden="true">
+            <path class="sch-axis" d="M96 414 H380 M235 352 V452"/>
+            <path class="sch-rib" d="M110 374 C113 402 113 434 110 462 M150 366 C153 398 153 434 150 468 M185 360 C188 392 188 420 185 436 M220 360 C223 392 223 420 220 436 M270 360 C273 396 273 432 270 460 M345 368 C348 394 348 420 345 444"/>
+            <path class="sch-rib" d="M104 420 C170 415 300 414 372 419 M110 448 C172 452 300 450 348 443"/>
+            <path class="sch-rib" d="M158 428 h8 M150 446 l6 6 M132 454 v8 M114 446 l-6 6 M114 410 l-6 -6 M132 402 v-8 M150 410 l6 -6"/>
+            <path class="sch-rib" d="M190 444 h54 M190 448 h54 M204 440 v28 M230 440 v28"/>
+            <circle class="sch-rib" cx="142" cy="500" r="5"/>
+            <circle class="sch-rib" cx="158" cy="500" r="5"/>
+            <path class="sch-dim" d="M118 516 H196 M124 520 l-6 6 M138 520 l-6 6 M152 520 l-6 6 M166 520 l-6 6 M180 520 l-6 6"/>
+          </g>
+
+          <!-- Размеры корпуса (мм): длина 12 560 по нижнему габариту,
+               высота 7 200 от плоскости опоры до верха киля. -->
+          <g class="sch-dimgrp" aria-hidden="true">
+            <path class="sch-wit" d="M78 480 V524 M392 444 V524 M288 332 H400"/>
+            <path class="sch-dim" d="M82 528 H390 M82 524 v8 M390 524 v8"/>
+            <text class="sch-num" x="236" y="524" text-anchor="middle">12 560</text>
+            <path class="sch-dim" d="M404 332 V512 M400 332 h8 M400 512 h8"/>
+            <text class="sch-num" x="412" y="422" text-anchor="middle" transform="rotate(-90 412 422)">7 200</text>
+          </g>
+
+          <!-- Узлы-выноски корпуса. -->
+          <g class="sch-note" aria-hidden="true">
+            <path class="sch-tag" d="M325 364 L370 352 M110 440 L76 496 M246 464 L344 486 M206 468 L338 500"/>
+            <circle class="sch-tag" cx="378" cy="350" r="8"/>
+            <text class="sch-num sch-num--b" x="378" y="353" text-anchor="middle">05</text>
+            <circle class="sch-tag" cx="70" cy="502" r="8"/>
+            <text class="sch-num sch-num--b" x="70" y="505" text-anchor="middle">01</text>
+            <circle class="sch-tag" cx="352" cy="490" r="8"/>
+            <text class="sch-num sch-num--b" x="352" y="493" text-anchor="middle">14</text>
+            <circle class="sch-tag" cx="346" cy="506" r="8"/>
+            <text class="sch-num sch-num--b" x="346" y="509" text-anchor="middle">13</text>
+          </g>
+
+          <!-- Основная надпись листа: штамп справа внизу. -->
+          <g class="sch-note" aria-hidden="true">
+            <path class="sch-guide" d="M214 560 H404 V600 H214 Z M214 576 H404 M310 576 V600 M358 560 V576"/>
+            <text class="sch-mini" x="222" y="572">ЛИСТ</text>
+            <text class="sch-num" x="302" y="572" text-anchor="end">3/3</text>
+            <text class="sch-mini" x="222" y="592">СБ.</text>
+            <text class="sch-num" x="302" y="592" text-anchor="end">27-14</text>
+            <text class="sch-mini" x="318" y="572">ИЗД.</text>
+            <text class="sch-num" x="396" y="572" text-anchor="end">14</text>
+            <text class="sch-mini" x="318" y="592">ММ</text>
+          </g>
+          <g class="sch-note" aria-hidden="true">
+            <path class="sch-dash" d="M60 416 H404 M148 470 V512"/>
+            <text class="sch-caption" x="210" y="548">СХЕМА КОРПУСА ЗВЕЗДОЛЁТА</text>
+            <text class="sch-mini" x="190" y="598">М 1:1</text>
+          </g>
+
+          <g class="sch-sockets" data-sockets></g>
+        </svg>
+
+        <div class="locator__zone u-mono" data-locator-zone>&nbsp;</div>
+      </aside>
+
+      <!-- Модуль Б — js/orbitalDrum.js: 14 лотов на эллиптической орбите,
+           под центральным — перевёрнутая копия (отражение в глянце пола).
+           Слоты и отражение создаёт модуль, здесь только сцена и приборная
+           строка управления. -->
+      <div class="drum" data-drum>
+        <div class="drum__orbit" data-drum-orbit aria-label="orbital drum"></div>
+        <div class="drum__nav">
+          <button class="drum__btn u-corner" type="button" data-drum-prev>Предыдущий узел</button>
+          <div class="drum__readout">
+            <span class="drum__code u-mono" data-drum-code>--</span>
+            <span class="drum__name" data-drum-name></span>
+            <span class="drum__meta u-mono" data-drum-meta></span>
+          </div>
+          <button class="drum__btn u-corner" type="button" data-drum-next>Следующий узел</button>
+        </div>
+        <div class="drum__hint u-mono" data-drum-hint>КОЛЕСО · СХЕМА · СВАЙП</div>
+      </div>
+
+      <!-- Окно-формуляр и выноска — Этап 4 (js/dossierUI.js). -->
+      <aside class="dossier" data-dossier aria-hidden="true"></aside>
+
+      <div class="gateway__floor" aria-hidden="true"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Каталог: основной источник — data/catalog.json (запрос идёт, когда страница
+     открыта как http). data/catalog.js — резерв для запуска двойным щелчком по
+     file:// (Р-015); строится из того же JSON: python tools/build_data_js.py. -->
+<script src="./data/catalog.js" defer></script>
+<script src="./js/app.js" defer></script>
+<script src="./js/revealSphere.js" defer></script>
+<script src="./js/summonCall.js" defer></script>
+<script src="./js/orbitalDrum.js" defer></script>
+<script src="./js/schematicLocator.js" defer></script>
+<script src="./js/dossierUI.js" defer></script>
+<script src="./js/cabinetTerminal.js" defer></script>
+
+</body>
+</html>

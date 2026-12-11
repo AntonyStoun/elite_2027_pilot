@@ -1,0 +1,83 @@
+/* ==========================================================================
+   КЛУБ ДЛЯ ЭЛИТЫ 2027 — reset.css
+   Сброс и базовые правила сцены. Только то, что нужно режиссуре скролла.
+   ========================================================================== */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* высота без учёта адресной строки: 100vh на мобильных врёт на 100–150 px */
+  --vh-dyn: 100dvh;
+  -webkit-text-size-adjust: 100%;
+  background: var(--c-hangar, #050608);
+}
+
+body {
+  min-height: var(--vh-dyn);
+  overflow-x: hidden;                 /* чек-лист ТЗ: никакой горизонтальной прокрутки */
+  overscroll-behavior-y: none;        /* не отдавать инерцию документу */
+  background: var(--c-hangar, #050608);
+  color: var(--c-text, #E2E8F0);
+  font-family: var(--f-ui, system-ui, sans-serif);
+  font-size: var(--t-ui, 15px);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg, canvas, video {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
+
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+::selection {
+  background: var(--c-ice, #38BDF8);
+  color: var(--c-hangar, #050608);
+}
+
+/* Курсор-перекрестие включается классом на body в сцене со сферой (Сцена 1) */
+.u-no-select { user-select: none; -webkit-user-select: none; }
+
+/* Служебная маска: доступность для скринридеров, невидима для глаза */
+.u-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Пользователь просит меньше движения — режиссура обязана это уважать */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

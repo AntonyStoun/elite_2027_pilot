@@ -1,0 +1,31 @@
+/* Брендовые шрифты «КЛУБ ДЛЯ ЭЛИТЫ 2027» — локальные файлы, проект автономен офлайн (Р-010).
+   Manrope — заголовки капсом; Inter — служебный текст; JetBrains Mono — цифры/индексы/дешифровка.
+   Пересобрать: python tools/fetch_fonts.py */
+
+@font-face { font-family: 'Manrope'; font-style: normal; font-display: swap; font-weight: 800; src: url(./Manrope-latin-800.woff2) format('woff2'); }
+
+@font-face { font-family: 'Manrope'; font-style: normal; font-display: swap; font-weight: 700; src: url(./Manrope-latin-700.woff2) format('woff2'); }
+
+@font-face { font-family: 'Manrope'; font-style: normal; font-display: swap; font-weight: 800; src: url(./Manrope-cyrillic-800.woff2) format('woff2'); }
+
+@font-face { font-family: 'Manrope'; font-style: normal; font-display: swap; font-weight: 700; src: url(./Manrope-cyrillic-700.woff2) format('woff2'); }
+
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 400; src: url(./Inter-latin-400.woff2) format('woff2'); }
+
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 600; src: url(./Inter-latin-600.woff2) format('woff2'); }
+
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 400; src: url(./Inter-cyrillic-400.woff2) format('woff2'); }
+
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 600; src: url(./Inter-cyrillic-600.woff2) format('woff2'); }
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 400; src: url(./JetBrainsMono-latin-400.woff2) format('woff2'); }
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 500; src: url(./JetBrainsMono-latin-500.woff2) format('woff2'); }
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 700; src: url(./JetBrainsMono-latin-700.woff2) format('woff2'); }
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 400; src: url(./JetBrainsMono-cyrillic-400.woff2) format('woff2'); }
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 500; src: url(./JetBrainsMono-cyrillic-500.woff2) format('woff2'); }
+
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 700; src: url(./JetBrainsMono-cyrillic-700.woff2) format('woff2'); }

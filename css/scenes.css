@@ -1,0 +1,296 @@
+/* ==========================================================================
+   КЛУБ ДЛЯ ЭЛИТЫ 2027 — scenes.css
+   Этап 2. Трёхактная скролл-режиссура: три сцены идут одна за другой,
+   каждая фиксируется у верхнего края (sticky) и проводит свой акт, пока
+   следующая не перекроет её. Никакого горизонтального скролла (ТЗ, раздел
+   «Жёсткие технические ограничения»).
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  width: 100%;
+  /* высота сцены в долях экрана задаёт js/app.js (карта сцен), CSS и JS
+     используют одно и то же значение */
+  height: calc(var(--panel-h, 100vh) * var(--stage-units, 4.7));
+  background: var(--c-hangar);
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: var(--panel-h, 100vh);
+  overflow: hidden;
+  background: var(--c-hangar);
+}
+.scene[data-scene="1"] { z-index: 1; }
+.scene[data-scene="2"] { z-index: 2; }
+.scene[data-scene="3"] { z-index: 3; }
+
+/* Фото и арт-слой занимают кадр целиком. transform назначает js из rAF,
+   поэтому стартовые значения держим нейтральными. */
+.scene__photo,
+.scene__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Сцена 1: арт-слой — чертёж того же кадра (Р-005). Он не лежит поверх кадра:
+   его пиксели дорисовываются внутрь линзы из этого же файла, поэтому слой в
+   макете скрыт и не тратит ни памяти видеокарты, ни перерисовок. */
+.scene[data-scene="1"] .scene__art { display: none; }
+
+/* Сцена 2 и 3 по умолчанию скрыты: их акт начинается с оверлея, чтобы прошлая
+   сцена не проступала сквозь новую во время перехода. Сцена 1 открыта всегда. */
+.scene[data-scene="1"] { opacity: 1; }
+.scene[data-scene="2"],
+.scene[data-scene="3"] { opacity: 0; }
+.scene.is-active { opacity: 1; transition: opacity var(--dur-slow) var(--ease-out); }
+
+/* Виньетка. Сдвиг делается через transform, а не через background-position:
+   так кадр не перерисовывается покадрово (ТЗ: только GPU-свойства). */
+.scene__vignette {
+  position: absolute;
+  left: -10%; top: -10%;
+  width: 120%; height: 120%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 58% at 50% 46%,
+              rgba(2, 3, 4, 0) 42%,
+              rgba(2, 3, 4, .42) 74%,
+              rgba(2, 3, 4, .88) 100%);
+  will-change: transform;
+}
+
+/* Глянцевый пол ангара: нижняя треть сглажена в черноту, чтобы оптика
+   Этапа 3 читалась стоящей на отражающей поверхности. */
+.scene__floor {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: calc(100% - var(--floor-start));
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+              rgba(5, 6, 8, 0) 0%,
+              rgba(5, 6, 8, .45) 40%,
+              var(--c-hangar) 96%);
+}
+
+/* ---------- ЛИНЗА-ПРОЯВИТЕЛЬ (Сцена 1) ----------------------------------- */
+/* Позиция назначается translate3d из единого rAF-цикла (app.js).
+   Фильтр турбулентности — только на слое стекла: прицел остаётся чётким. */
+.lens {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--lens-size, 0px);
+  height: var(--lens-size, 0px);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: translate3d(-50%, -50%, 0);
+}
+.lens.is-live { opacity: 1; }
+
+/* Холст чертежа: пиксели арт-слоя, вписанные в круг линзы. Без фильтра —
+   совмещение с кадром должно оставаться точным. */
+.lens__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lens__glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: url(#lens-turb);
+}
+
+/* Чёткая оптика поверх искажённого края: риски прицела на границе проявленной
+   области и пунктирное кольцо внутри неё. Масштаб задаёт JS переменной
+   --lens-k (текущий радиус / базовый), поэтому прицел следует за линзой,
+   а не висит неподвижно, когда сфера сжимается к нулю. */
+.lens__reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .5;
+  transform: scale(var(--lens-k, 1));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.lens__reticle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--c-ice-line), var(--c-ice-line)) 50% 0 / var(--hair) 14px no-repeat,
+    linear-gradient(var(--c-ice-line), var(--c-ice-line)) 50% 100% / var(--hair) 14px no-repeat,
+    linear-gradient(var(--c-ice-line), var(--c-ice-line)) 0 50% / 14px var(--hair) no-repeat,
+    linear-gradient(var(--c-ice-line), var(--c-ice-line)) 100% 50% / 14px var(--hair) no-repeat;
+}
+.lens__reticle::before {
+  content: "";
+  position: absolute;
+  inset: 19%;
+  border-radius: 50%;
+  border: var(--hair) dashed rgba(56, 189, 248, .22);
+  animation: lens-spin 9s linear infinite;
+}
+
+@keyframes lens-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Сцена 3: кульминация ----------------------------------------- */
+/* Свечения и надписей от исполнителя нет (Р-019): акт держится на кадре,
+   виньетке и затемнении. Блок под текст заказчика остаётся пустым. */
+.act3 {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--frame-inset);
+  pointer-events: none;
+}
+
+/* ---------- Сенсор и ослабленное движение -------------------------------- */
+@media (pointer: coarse) {
+  .lens__reticle { opacity: .34; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens__reticle::before { animation: none; }
+  .scene.is-active { transition: opacity 1ms linear; }
+}
+
+/* ---------- Призыв Сцены 2 (Р-031) ---------------------------------------- */
+/* Размер и позиции подобраны по замерам тёмных зон кадра
+   (tools/plan_text_zone.py): высоты даны в vh, чтобы композиция
+   сохранялась на любом экране 16:9.
+   Оптика этого блока дорогая: здесь нет will-change и нет масштаба в
+   параллаксе — смена масштаба заставляет браузер заново прорисовывать
+   буквы, а большой слой с градиентом по буквам стоит целые кадры.
+   Параллакс поэтому только сдвиг, и JS пишет transform лишь когда
+   значение изменилось. */
+.summon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.summon__kicker,
+.summon__big,
+.summon__mark {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Верхняя строка — в чёрной полосе самого кадра, над носом корабля.
+   Краска сплошная, без градиента по буквам: на этой высоте градиент
+   почти не читается, а стоит он каждому кадру. */
+.summon__kicker {
+  left: 0; right: 0;
+  top: 6.6vh;
+  text-align: center;
+  font-family: var(--f-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--c-chrome-soft);
+  text-shadow: 0 2px 20px rgba(2, 3, 4, .75);
+  font-size: clamp(13px, 4.6vh, 60px);
+  line-height: 1;
+  letter-spacing: .24em;
+  text-indent: .24em;
+}
+
+/* Два больших слова идут по бокам корабля: левое выше, правое ниже. */
+.summon__big {
+  font-size: clamp(22px, 7.5vh, 96px);
+  line-height: 1;
+  letter-spacing: .05em;
+}
+.summon__big--l { left: 3.4vw; top: 15.2vh; }
+.summon__big--r { right: 3.4vw; top: 17.8vh; }
+
+/* Подпись заказчика — в тёмном левом нижнем углу пола ангара */
+.summon__mark {
+  left: 3.4vw;
+  top: 78.2vh;
+  font-family: var(--f-ui);
+  font-size: clamp(11px, 2.35vh, 26px);
+  line-height: 1.25;
+  letter-spacing: .04em;
+  color: var(--c-text-dim);
+  text-shadow: 0 2px 18px rgba(2, 3, 4, .85);
+}
+.summon__mark::before {
+  content: "";
+  display: block;
+  width: clamp(26px, 3.6vw, 58px);
+  height: 1px;
+  margin-bottom: .55em;
+  background: var(--hair-hi);
+}
+.summon__orion {
+  font-family: var(--f-display);
+  font-weight: 800;
+  color: var(--c-chrome);
+  letter-spacing: .30em;
+  text-indent: .30em;
+}
+
+/* Буквы больших слов поднимаются из темноты по очереди. Пока JS не работал,
+   span'ов нет — текст виден сразу, поэтому резерв не ломается. */
+.summon__ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, .26em, 0);
+  transition: opacity var(--dur-mid) var(--ease-out),
+              transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 26ms);
+}
+.summon.is-on .summon__ch {
+  opacity: 1;
+  transform: none;
+}
+.summon__kicker,
+.summon__mark {
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.summon__mark { transition-delay: 240ms; }
+.summon.is-on .summon__kicker,
+.summon.is-on .summon__mark { opacity: 1; }
+.summon.is-on .summon__kicker { opacity: .88; }
+
+/* Экраны ближе к квадрату: боковые колонки пришлось бы наложить на корабль,
+   поэтому строки идут одна под другой по центру, а под ними — мягкая
+   затемняющая вуаль, чтобы буквы читались на ярком полу. */
+@media (max-aspect-ratio: 15/10) {
+  .summon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(74% 58% at 50% 50%, rgba(2, 3, 4, .66), rgba(2, 3, 4, 0) 74%);
+  }
+  .summon__kicker { top: 29vh; font-size: clamp(13px, 3.4vw, 30px); }
+  .summon__big--l { left: 0; right: 0; top: 37vh; text-align: center; font-size: clamp(22px, 7.2vw, 58px); }
+  .summon__big--r { left: 0; right: 0; top: 49vh; text-align: center; font-size: clamp(22px, 7.2vw, 58px); }
+  .summon__mark { left: 0; right: 0; top: auto; bottom: 7vh; text-align: center; }
+  .summon__mark::before { margin-left: auto; margin-right: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summon__ch { transition: none; opacity: 1; transform: none; }
+  .summon__kicker, .summon__mark { transition: none; }
+  .summon.is-on .summon__kicker { opacity: .88; }
+}
